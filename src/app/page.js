@@ -1,4 +1,5 @@
 import ProductList from "@/components/products/ProductList";
+import ProductForm from "@/components/products/ProductForm";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
             Simple and efficient product management.
           </p>
         </header>
+        <ProductForm />
         <ProductList />
       </div>
     </main>
