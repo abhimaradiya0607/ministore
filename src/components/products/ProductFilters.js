@@ -9,39 +9,40 @@ export default function ProductFilters() {
   const selectedCategory = useProductStore(
     (state) => state.selectedCategory
   );
+  const minPrice = useProductStore((state) => state.minPrice);
+  const maxPrice = useProductStore((state) => state.maxPrice);
 
   const setSearchQuery = useProductStore(
     (state) => state.setSearchQuery
   );
-
   const setSelectedCategory = useProductStore(
     (state) => state.setSelectedCategory
   );
+  const setMinPrice = useProductStore((state) => state.setMinPrice);
+  const setMaxPrice = useProductStore((state) => state.setMaxPrice);
+  const resetFilters = useProductStore((state) => state.resetFilters);
 
-  // Get unique categories from products
+  //unique cartegory
   const categories = [
     ...new Set(products.map((product) => product.category)),
   ];
 
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row">
-      {/* Search Input */}
-      <div className="flex-1">
+    <div className="mb-8 flex flex-col gap-4">
+      
+      <div className="flex flex-col gap-4 sm:flex-row">
         <input
           type="search"
           placeholder="Search products..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="h-11 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-sm"
         />
-      </div>
 
-      {/* Category Filter */}
-      <div className="sm:w-56">
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="h-11 rounded-lg border border-slate-200 bg-white px-4 text-sm sm:w-56"
         >
           <option value="all">All Categories</option>
 
@@ -51,6 +52,34 @@ export default function ProductFilters() {
             </option>
           ))}
         </select>
+      </div>
+
+      
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <input
+          type="number"
+          placeholder="Minimum price"
+          min="0"
+          value={minPrice}
+          onChange={(e) => setMinPrice(e.target.value)}
+          className="h-11 rounded-lg border border-slate-200 bg-white px-4 text-sm"
+        />
+
+        <input
+          type="number"
+          placeholder="Maximum price"
+          min="0"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(e.target.value)}
+          className="h-11 rounded-lg border border-slate-200 bg-white px-4 text-sm"
+        />
+
+        <button
+          onClick={resetFilters}
+          className="h-11 rounded-lg border border-slate-200 px-5 text-sm font-medium hover:bg-slate-100"
+        >
+          Reset Filters
+        </button>
       </div>
     </div>
   );

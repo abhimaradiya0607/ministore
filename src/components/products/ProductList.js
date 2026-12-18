@@ -58,21 +58,35 @@ const [retryCount, setRetryCount] = useState(0);
 
 const searchQuery = useProductStore((state) => state.searchQuery);
 const selectedCategory = useProductStore((state) => state.selectedCategory);
+const minPrice = useProductStore((state) => state.minPrice);
+const maxPrice = useProductStore((state) => state.maxPrice);
 
 const filteredProducts = products.filter((product) => {
     const query = searchQuery.toLowerCase().trim();
-
+  
     const name = String(product.name ?? "").toLowerCase();
     const category = String(product.category ?? "").toLowerCase();
-
-    const matchesSearch =
-    name.includes(query) || category.includes(query);
-
-    const matchesCategory =
-    selectedCategory === "all" ||
-    category === selectedCategory.toLowerCase();
-
-  return matchesSearch && matchesCategory;
+  
+    const price = Number(product.price);
+  
+    // Search 
+    const matchesSearch =name.includes(query) || category.includes(query);
+  
+    // Category
+    const matchesCategory =selectedCategory === "all" || category === selectedCategory.toLowerCase();
+  
+    // Minimum price 
+    const matchesMinPrice = minPrice === "" || price >= Number(minPrice);
+  
+    // Maximum price 
+    const matchesMaxPrice = maxPrice === "" || price <= Number(maxPrice);
+  
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesMinPrice &&
+      matchesMaxPrice
+    );
   });
 
   useEffect(() => {
@@ -171,7 +185,7 @@ const filteredProducts = products.filter((product) => {
     </h2>
 
     <p className="mt-2 text-sm text-slate-500">
-      Try changing your search or category filter.
+    Try changing your search, category, or price filters.
     </p>
   </div>
 ):(

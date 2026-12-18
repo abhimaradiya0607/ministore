@@ -1,23 +1,39 @@
 import { create } from "zustand";
 
 const useProductStore = create((set) => ({
-
   products: [],
+
   searchQuery: "",
   selectedCategory: "all",
+
+  minPrice: "",
+  maxPrice: "",
 
   loading: false,
   error: null,
 
-  setProducts:(products)=>set({ products }),
+  setProducts: (products) => set({ products }),
 
-  setSearchQuery:(query)=>set({ searchQuery: query }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
 
-  setSelectedCategory:(category) =>set({ selectedCategory: category }),
+  setSelectedCategory: (category) =>
+    set({ selectedCategory: category }),
 
-  setLoading:(loading)=>set({ loading }),
+  setMinPrice: (price) => set({ minPrice: price }),
 
-  setError:(error)=>set({ error }),
+  setMaxPrice: (price) => set({ maxPrice: price }),
+
+  resetFilters: () =>
+    set({
+      searchQuery: "",
+      selectedCategory: "all",
+      minPrice: "",
+      maxPrice: "",
+    }),
+
+  setLoading: (loading) => set({ loading }),
+
+  setError: (error) => set({ error }),
 }));
 
 export default useProductStore;
