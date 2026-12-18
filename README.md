@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# MiniStore – Mini Product Listing
+
+A simple product management application built as part of the Delta InfoSoft internship assignment. It allows users to view products, add new products, and filter products using search, category, and price.
+
+## Features
+
+- Display products from a PostgreSQL database.
+- Add new products without refreshing the page.
+- Search products by name or category.
+- Filter products by category.
+- Filter products using minimum and maximum prices.
+- Reset all filters.
+- API validation for product creation.
+- Loading skeleton and error handling.
+- Responsive interface for mobile and desktop.
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router)
+- **Language:** JavaScript
+- **Styling:** Tailwind CSS
+- **Database:** PostgreSQL
+- **ORM:** Prisma
+- **Validation:** Zod
+- **State Management:** Zustand
+
+## Prerequisites
+
+- Node.js
+- npm
+- PostgreSQL
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd ministore
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+Add your PostgreSQL connection string.
+
+Never commit your actual `.env` file.
+
+### 4. Set up the database
+
+Create a PostgreSQL database named `ministore`.
+
+Run the Prisma migrations using the migration setup included in the project.
+
+### 5. Seed sample products
+
+Run the SQL script:
+
+```bash
+psql -U postgres -d ministore -h localhost -f database/seed.sql
+```
+
+The script provides sample product records for testing.
+
+### 6. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## API Endpoints
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/products` | Retrieve all products |
+| POST | `/api/products` | Create a new product |
 
-## Learn More
+The POST endpoint validates product data and returns appropriate HTTP status codes for successful and invalid requests.
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+PostgreSQL is used as the database, with Prisma handling database operations.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The products table contains:
 
-## Deploy on Vercel
+- `id`
+- `name`
+- `category`
+- `price`
+- `created_at`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## State Management
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Zustand manages the product list and filter state, including search text, selected category, and price range.
+
+When a product is successfully created, the Zustand store updates immediately so the new product appears without a full page reload.
+
+## Future Improvements
+
+With more time, I would add product editing and deletion functionality. I would also improve form validation and user feedback, add automated API tests, and introduce pagination for larger product lists.
+
+## Current Limitations
+
+- Product editing and deletion are not implemented.
+- Authentication is not included.
+- Automated tests are not included.
