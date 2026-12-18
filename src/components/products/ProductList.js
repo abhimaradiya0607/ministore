@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import useProductStore from "@/store/productStore";
+import ProductFilters from "@/components/products/ProductFilters";
 
 function ProductSkeleton() {
   return (
@@ -42,31 +44,58 @@ function LoadingState() {
 }
 
 export default function ProductList() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
+
+
+const products = useProductStore((state) => state.products);
+const loading = useProductStore((state) => state.loading);
+const error = useProductStore((state) => state.error);
+
+const setProducts = useProductStore((state) => state.setProducts);
+const setLoading = useProductStore((state) => state.setLoading);
+const setError = useProductStore((state) => state.setError);
+
+const [retryCount, setRetryCount] = useState(0);
+
+const searchQuery = useProductStore((state) => state.searchQuery);
+const selectedCategory = useProductStore((state) => state.selectedCategory);
+
+const filteredProducts = products.filter((product) => {
+    const query = searchQuery.toLowerCase().trim();
+
+    const name = String(product.name ?? "").toLowerCase();
+    const category = String(product.category ?? "").toLowerCase();
+
+    const matchesSearch =
+    name.includes(query) || category.includes(query);
+
+    const matchesCategory =
+    selectedCategory === "all" ||
+    category === selectedCategory.toLowerCase();
+
+  return matchesSearch && matchesCategory;
+  });
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchProducts() {
-      setLoading(true);
-      setError("");
+
+        setLoading(true);
+        setError(null);
 
       try {
         const response = await fetch("/api/products", {
           signal: controller.signal,
         });
-
         const result = await response.json();
-
         if (!response.ok) {
           throw new Error(
             result?.error?.message || "Failed to fetch products."
           );
         }
-
+        if (!Array.isArray(result.data)) {
+            throw new Error("Invalid products response.");
+          }
         setProducts(result.data);
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -78,9 +107,7 @@ export default function ProductList() {
         }
       }
     }
-
     fetchProducts();
-
     return () => controller.abort();
   }, [retryCount]);
 
@@ -94,9 +121,7 @@ export default function ProductList() {
         <h2 className="text-lg font-semibold text-red-900">
           Unable to load products
         </h2>
-
         <p className="mt-2 text-sm text-red-700">{error}</p>
-
         <button
           onClick={() => setRetryCount((count) => count + 1)}
           className="mt-5 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
@@ -113,7 +138,6 @@ export default function ProductList() {
         <h2 className="text-lg font-semibold text-slate-900">
           No products yet
         </h2>
-
         <p className="mt-2 text-sm text-slate-500">
           Products will appear here once they are added.
         </p>
@@ -123,6 +147,7 @@ export default function ProductList() {
 
   return (
     <section>
+    <ProductFilters />
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
@@ -135,12 +160,23 @@ export default function ProductList() {
         </div>
 
         <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-600">
-          {products.length} products
+        {filteredProducts.length} products
         </span>
       </div>
 
+      {filteredProducts.length === 0 ? (
+  <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+    <h2 className="text-lg font-semibold text-slate-900">
+      No matching products
+    </h2>
+
+    <p className="mt-2 text-sm text-slate-500">
+      Try changing your search or category filter.
+    </p>
+  </div>
+):(
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product) => (
+        {filteredProducts.map((product) => (
           <article
             key={product.id}
             className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
@@ -175,6 +211,7 @@ export default function ProductList() {
           </article>
         ))}
       </div>
+      )}
     </section>
   );
 }
